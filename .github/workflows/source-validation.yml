@@ -39,6 +39,12 @@ jobs:
             -o /tmp/wx-orbis-input-test
           /tmp/wx-orbis-input-test
           echo "Input bridge compile and unit tests passed."
+          c++ -std=c++17 -Wall -Wextra -Werror \
+            ps4/platform/wx_orbis/local_file_manager.cpp \
+            ps4/platform/wx_orbis/tests/local_file_manager_test.cpp \
+            -o /tmp/filezilla-local-manager-test
+          /tmp/filezilla-local-manager-test
+          echo "Local file manager compile and navigation tests passed."
 
       - name: Report validation scope
         run: |
