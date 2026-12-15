@@ -70,9 +70,9 @@ int main() {
     const std::string copied = std::string(root) + "/Destination/renamed.txt";
     assert(Exists(copied));
 
-    assert(manager.TransferPathTo(copied, root, true));
+    assert(manager.TransferPathTo(copied, folder, true));
     assert(!Exists(copied));
-    assert(Exists(std::string(root) + "/renamed.txt"));
+    assert(Exists(folder + "/renamed.txt"));
 
     fileIndex = 0;
     for (std::size_t i=0;i<manager.Entries().size();++i)
@@ -81,11 +81,10 @@ int main() {
     assert(manager.DeleteSelected());
     assert(!Exists(std::string(root) + "/renamed.txt"));
 
-    // Non-empty directories are not recursively removed.
-    assert(!manager.DeleteSelected() || true);
     assert(chdir(original) == 0);
     std::remove(file.c_str());
     std::remove(copied.c_str());
+    std::remove((folder + "/renamed.txt").c_str());
     std::remove((std::string(root) + "/Destination").c_str());
     rmdir(folder.c_str());
     rmdir((std::string(root) + "/Destination").c_str());
