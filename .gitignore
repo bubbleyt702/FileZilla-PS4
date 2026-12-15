@@ -1,0 +1,13 @@
+/build/
+/out/
+/dist/
+*.o
+*.a
+*.so
+*.elf
+*.self
+*.fself
+*.pkg
+*.gp4
+*.log
+.DS_Store
