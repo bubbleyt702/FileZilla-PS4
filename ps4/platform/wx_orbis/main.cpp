@@ -16,6 +16,7 @@ int gMenuSelection = 0, gKeyboardRow = 0, gKeyboardColumn = 0;
 std::string gInputText, gClipboardPath;
 bool gClipboardMove = false;
 std::string gStatus = "FILE MANAGER READY";
+SDL_GameController* gController = nullptr;
 const char* gMenuItems[] = {"NEW FOLDER", "RENAME", "DELETE", "COPY", "CUT", "PASTE", "CANCEL"};
 const char* gKeyboardRows[] = {"QWERTYUIOP", "ASDFGHJKL_", "ZXCVBNM012", "3456789.- "};
 
@@ -248,12 +249,20 @@ int main(int, char**) {
     gLog=std::fopen("/data/FileZilla.log","a");
     Log("[FileZilla] SDL2 local file manager starting");
     if(SDL_Init(SDL_INIT_VIDEO)!=0) Fatal("SDL video initialization");
-    if(SDL_InitSubSystem(SDL_INIT_JOYSTICK)==0) {
+    if(SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)==0) {
+        SDL_GameControllerEventState(SDL_ENABLE);
+        if(SDL_NumJoysticks()>0 && SDL_IsGameController(0)) {
+            gController=SDL_GameControllerOpen(0);
+            if(gController) Log("[FileZilla] game controller connected");
+            else Log("[FileZilla] game controller open failed");
+        } else Log("[FileZilla] no mapped game controller detected");
+    }
+    if(!gController && SDL_InitSubSystem(SDL_INIT_JOYSTICK)==0) {
         SDL_JoystickEventState(SDL_ENABLE);
         if(SDL_NumJoysticks()>0) {
             SDL_Joystick* pad=SDL_JoystickOpen(0);
-            if(pad) Log("[FileZilla] joystick connected");
-            else Log("[FileZilla] joystick open failed");
+            if(pad) Log("[FileZilla] raw joystick connected");
+            else Log("[FileZilla] raw joystick open failed");
         } else Log("[FileZilla] no joystick detected");
     }
     SDL_Window* window=SDL_CreateWindow("FileZilla",SDL_WINDOWPOS_UNDEFINED,
@@ -261,7 +270,8 @@ int main(int, char**) {
     if(!window) Fatal("SDL_CreateWindow");
     SDL_Renderer* renderer=SDL_CreateRenderer(window,-1,0);
     if(!renderer) Fatal("SDL_CreateRenderer");
-    Log("[FileZilla] local directory browser initialized");
+    SDL_StartTextInput();
+    Log("[FileZilla] local file manager initialized");
     for(;;) {
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
