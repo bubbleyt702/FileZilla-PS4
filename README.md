@@ -26,28 +26,31 @@ The long-term goal is to connect from the PS4 to FTP, FTPS and SFTP servers host
   - ✅ SDL2 window and renderer creation
   - ✅ Continuous rendering on a PS4 Slim running firmware 12.52
   - ✅ User-confirmed launch without crashes
-  - ✅ Initial local directory browser (read-only)
-  - 🛠️ Controller navigation and on-console verification
-  - ⏳ Remote FTP directory listing and transfer queue
+  - ✅ Local directory listing and navigation
+  - ✅ Create folders, rename items, and delete files / empty folders
+  - ✅ Local file copy and move between folders (no overwrite)
+  - ✅ Controller-operated action menu and on-screen filename keyboard
+  - 🛠️ PS4 package build and hardware testing of file operations
+  - ⏳ Remote FTP directory listing and local/remote transfers
   - ⏳ wxWidgets platform integration
   - ⏳ Upstream FileZilla source and dependency integration
 </details>
 
-> ⚠️ **Current scope:** The package now includes an SDL2-based, read-only local directory browser. Remote browsing, file operations, transfers, and the original wxWidgets FileZilla interface are not implemented yet.
+> ⚠️ **Current scope:** The SDL2 milestone now has working local filesystem operations in the codebase. It is not yet the original wxWidgets FileZilla interface. Remote FTP browsing, network transfers, recursive folder copy, and SFTP/FTPS are not implemented yet.
 
 ## 🧭 Porting roadmap
 
 | Stage | Work | Status |
 |---|---|---|
 | 1 | Establish stable native SDL2 rendering | ✅ Hardware-tested |
-| 2 | Add local directory browsing and navigation | 🛠️ CI validation; hardware test pending |
+| 2 | Build local file manager and file operations | 🛠️ Host tests passed; PS4 hardware test pending |
 | 3 | Add remote FTP listing and transfer queue | ⏳ Planned |
 | 4 | Bring up wxWidgets on Orbis | ⏳ Planned |
 | 5 | Integrate upstream FileZilla and dependencies | ⏳ Planned |
 
 ## 📦 Build
 
-The project uses **GitHub Actions** and the **OpenOrbis PS4 Toolchain** to compile and package the current SDL2 local-browser milestone as a PS4 PKG.
+The project uses **GitHub Actions** and the **OpenOrbis PS4 Toolchain** to compile and package the current SDL2 local-file-manager milestone as a PS4 PKG.
 
 1. Open the repository's **Actions** tab.
 2. Select **Native SDL2 PS4 build and release**.
