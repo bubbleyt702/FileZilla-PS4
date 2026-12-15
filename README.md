@@ -30,7 +30,7 @@ The long-term goal is to connect from the PS4 to FTP, FTPS and SFTP servers host
   - ✅ Create folders, rename items, and delete files / empty folders
   - ✅ Local file copy and move between folders (no overwrite)
   - ✅ Controller-operated action menu and on-screen filename keyboard
-  - 🛠️ PS4 package build and hardware testing of file operations
+  - 🛠️ PS4 hardware testing of local file operations
   - ⏳ Remote FTP directory listing and local/remote transfers
   - ⏳ wxWidgets platform integration
   - ⏳ Upstream FileZilla source and dependency integration
@@ -50,12 +50,12 @@ The long-term goal is to connect from the PS4 to FTP, FTPS and SFTP servers host
 
 ## 📦 Build
 
-The project uses **GitHub Actions** and the **OpenOrbis PS4 Toolchain** to compile and package the current SDL2 local-file-manager milestone as a PS4 PKG.
+The project uses **GitHub Actions** and the **OpenOrbis PS4 Toolchain** to compile and package the current SDL2 local-file-manager milestone as `FileZilla V1.0.pkg`.
 
 1. Open the repository's **Actions** tab.
 2. Select **Native SDL2 PS4 build and release**.
 3. Run the workflow with **Run workflow**, or push a change to the configured source paths.
-4. Download the generated **FileZilla.pkg** from the workflow artifacts or its GitHub Release.
+4. Download **FileZilla V1.0.pkg** from the workflow artifacts or the `v1.0` GitHub Release.
 
 ## 🕹️ Target platform
 
