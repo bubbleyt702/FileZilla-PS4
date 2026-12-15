@@ -40,8 +40,8 @@ jobs:
           /tmp/wx-orbis-input-test
           echo "Input bridge compile and unit tests passed."
 
-      - name: Report current build scope
+      - name: Report validation scope
         run: |
-          echo "This workflow validates project scaffolding only."
-          echo "It does not compile wxWidgets, FileZilla, an Orbis executable, or a PKG."
-          echo "Native build jobs will be added after the PS4 toolchain and wxWidgets backend are verified."
+          echo "This workflow validates repository scaffolding and the platform-neutral input bridge."
+          echo "The separate Native VideoOut smoke build workflow handles the Orbis executable build."
+          echo "Neither workflow builds wxWidgets or FileZilla yet."
