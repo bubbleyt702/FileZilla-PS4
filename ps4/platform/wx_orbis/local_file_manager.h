@@ -18,6 +18,13 @@ public:
     bool EnterSelected();
     bool GoParent();
     void MoveSelection(int delta);
+
+    bool CreateDirectory(const std::string& name);
+    bool RenameSelected(const std::string& newName);
+    bool DeleteSelected();
+    bool CopySelectedTo(const std::string& destinationDirectory, bool move);
+
+    std::string SelectedPath() const;
     const std::string& Path() const { return path_; }
     const std::string& Error() const { return error_; }
     const std::vector<LocalEntry>& Entries() const { return entries_; }
@@ -25,6 +32,7 @@ public:
     bool Empty() const { return entries_.empty(); }
 
 private:
+    bool SetError(const std::string& message);
     std::string path_;
     std::string error_;
     std::vector<LocalEntry> entries_;
