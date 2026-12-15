@@ -1,4 +1,4 @@
-name: Native VideoOut smoke build
+name: Native VideoOut smoke build and release
 
 on:
   push:
@@ -14,40 +14,53 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-videoout-smoke:
-    name: Build native PS4 VideoOut smoke test
+    name: Build and package native PS4 VideoOut smoke test
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
 
-      - name: Install LLVM and build tools
+      - name: Install build and image tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld-18 make
+          sudo apt-get install -y clang-18 lld-18 make imagemagick unzip
 
       - name: Download OpenOrbis toolchain v0.5.4
         run: |
           set -euo pipefail
-          curl -fL --retry 3 \
-            https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz \
-            -o "$RUNNER_TEMP/openorbis-toolchain.tar.gz"
-          mkdir -p "$RUNNER_TEMP"
+          curl -fL --retry 3 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz -o "$RUNNER_TEMP/openorbis-toolchain.tar.gz"
           tar -xzf "$RUNNER_TEMP/openorbis-toolchain.tar.gz" -C "$RUNNER_TEMP"
           test -f "$RUNNER_TEMP/OpenOrbis/PS4Toolchain/link.x"
           echo "OO_PS4_TOOLCHAIN=$RUNNER_TEMP/OpenOrbis/PS4Toolchain" >> "$GITHUB_ENV"
 
-      - name: Build Orbis executable
+      - name: Install LibOrbisPkg command-line packager
+        run: |
+          set -euo pipefail
+          TOOL_BIN="$OO_PS4_TOOLCHAIN/bin/linux"
+          curl -fL --retry 3 https://github.com/maxton/LibOrbisPkg/releases/download/v0.2/PkgTool.Core-linux-x64-0.2.231.zip -o "$RUNNER_TEMP/pkgtool.zip"
+          unzip -o "$RUNNER_TEMP/pkgtool.zip" -d "$TOOL_BIN"
+          chmod +x "$TOOL_BIN/PkgTool.Core"
+          test -x "$TOOL_BIN/PkgTool.Core"
+
+      - name: Build executable and installable PKG
         working-directory: ps4/platform/wx_orbis
         run: |
           set -euo pipefail
           make clean
           make all
 
-      - name: Upload native build artifacts
+      - name: Verify package output
+        run: |
+          set -euo pipefail
+          PKG="ps4/platform/wx_orbis/build/output/IV0000-FZPS40001_00-FZVIDEOOUTTEST01.pkg"
+          test -s "$PKG"
+          ls -lh "$PKG"
+
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: filezilla-videoout-smoke-${{ github.sha }}
@@ -55,5 +68,17 @@ jobs:
             ps4/platform/wx_orbis/build/output/eboot.bin
             ps4/platform/wx_orbis/build/output/videoout-smoke.elf
             ps4/platform/wx_orbis/build/output/videoout-smoke.oelf
+            ps4/platform/wx_orbis/build/output/IV0000-FZPS40001_00-FZVIDEOOUTTEST01.pkg
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+
+      - name: Publish PKG to GitHub Releases
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          TAG="v0.1.${RUN_NUMBER}"
+          PKG="ps4/platform/wx_orbis/build/output/IV0000-FZPS40001_00-FZVIDEOOUTTEST01.pkg"
+          gh release create "$TAG" "$PKG" --title "VideoOut Smoke Test $TAG" --notes "Automated native PS4 VideoOut smoke-test package. Build commit: $GITHUB_SHA. This is an early diagnostic package, not the FileZilla client."
