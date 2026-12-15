@@ -29,7 +29,7 @@ int main() {
     std::fclose(fp);
 
     assert(chdir(root) == 0);
-    LocalFileManager manager;
+    LocalFileManager manager(root);
     assert(manager.Path() == root);
     assert(manager.Refresh());
     assert(manager.Entries().size() == 2);
