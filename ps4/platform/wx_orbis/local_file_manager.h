@@ -13,7 +13,7 @@ struct LocalEntry {
 
 class LocalFileManager {
 public:
-    LocalFileManager();
+    explicit LocalFileManager(const std::string& initialPath = "/");
     bool Refresh();
     bool EnterSelected();
     bool GoParent();
