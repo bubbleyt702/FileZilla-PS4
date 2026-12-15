@@ -29,6 +29,17 @@ jobs:
           grep -q "Gate 1" docs/PORTING_PLAN.md
           echo "Repository structure and porting documentation are present."
 
+      - name: Compile and test platform-neutral input bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Werror \
+            ps4/platform/wx_orbis/input_bridge.cpp \
+            ps4/platform/wx_orbis/tests/input_bridge_test.cpp \
+            -o /tmp/wx-orbis-input-test
+          /tmp/wx-orbis-input-test
+          echo "Input bridge compile and unit tests passed."
+
       - name: Report current build scope
         run: |
           echo "This workflow validates project scaffolding only."
