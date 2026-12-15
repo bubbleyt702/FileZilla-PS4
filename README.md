@@ -2,7 +2,7 @@
 
 A research and porting project to run the **original FileZilla desktop client natively on PlayStation 4 (Orbis OS)**.
 
-This is not a reimplementation, web wrapper, Wine package, or SDL-based replacement UI. The goal is to preserve upstream FileZilla and its wxWidgets interface, adding only the platform integration required for Orbis and DualShock 4 operation.
+The target remains the original FileZilla application and its wxWidgets interface. SDL2 is now being used for the first PS4 graphics/input diagnostic gate; it is not a replacement FileZilla UI.
 
 ## Target
 
@@ -10,45 +10,19 @@ This is not a reimplementation, web wrapper, Wine package, or SDL-based replacem
 - Runtime: native Orbis application
 - Output goal: installable PS4 `.pkg`
 - Build system: GitHub Actions
-- Application: original FileZilla desktop client
+- Application goal: original FileZilla desktop client
 
-## Non-negotiable requirements
+## Current diagnostic stage
 
-1. Preserve the original FileZilla application and wxWidgets-based UI.
-2. Do not substitute a custom SDL interface.
-3. Do not use Wine, Linux, Orbis Web, or remote desktop as the runtime.
-4. Pin upstream sources to explicit revisions.
-5. Keep upstream changes separate from PS4-specific platform patches.
-6. Do not call a build successful until its output has been installed and tested on real PS4 hardware.
+The current SDL2 package is only a renderer/startup test. It initializes SDL video, creates a window and renderer, and continuously draws a test pattern. Joystick initialization is optional and isolated from video startup.
 
-## Current status
+The previous direct VideoOut smoke test crashed on hardware and is no longer used by the active build. The SDL2 test still needs to be installed and tested on a PS4. A successful CI build alone does not prove runtime compatibility.
 
-**Phase 0 — repository and feasibility groundwork.** No native PS4 build has been demonstrated yet.
+## Porting direction
 
-The first engineering gate is a minimal wxWidgets GUI sample running as a native PS4 application. Until that gate passes, compiling all of FileZilla would be premature.
+1. Establish a stable SDL2 video and input layer on Orbis.
+2. Bring up the wxWidgets platform integration using that proven layer where technically appropriate.
+3. Integrate the pinned upstream FileZilla source and its dependencies.
+4. Build and validate the complete native PKG on real PS4 hardware.
 
-See [docs/PORTING_PLAN.md](docs/PORTING_PLAN.md) for the staged plan and known risks.
-
-## Planned layout
-
-```
-.
-├── .github/workflows/       # Reproducible CI workflows
-├── docs/                    # Research, dependency matrix and test records
-├── patches/
-│   ├── wxwidgets/           # Orbis wxWidgets backend/platform patches
-│   └── filezilla/           # Minimal FileZilla-specific Orbis patches
-├── ps4/
-│   ├── platform/            # Orbis entry point and platform glue
-│   └── packaging/           # SFO, assets and PKG packaging
-├── scripts/                 # Dependency/build/package scripts
-└── third_party/             # Pinned upstream dependency references
-```
-
-## CI status
-
-The initial GitHub Actions workflow validates repository scaffolding only. It does **not** produce a PS4 executable or PKG. Native compilation will be added after the toolchain, SDK/sysroot, and wxWidgets platform strategy are verified.
-
-## Licensing
-
-Before distributing a combined PS4 package, review the exact license obligations of the selected FileZilla revision and every bundled dependency. This repository does not imply endorsement by the FileZilla project.
+The actual FileZilla client is not yet included in this diagnostic package.
