@@ -1,6 +1,6 @@
 # Native PS4 SDL2 diagnostic build and PKG packaging.
 TITLE := FileZilla
-VERSION ?= 0.1
+VERSION ?= 1.0
 TITLE_ID := FZPS40001
 CONTENT_ID := IV0000-FZPS40001_00-FILEZILLAPS40001
 
