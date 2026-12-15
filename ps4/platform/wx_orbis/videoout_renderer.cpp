@@ -135,12 +135,12 @@ bool VideoOutRenderer::RegisterFrameBuffers() {
     return true;
 }
 
-void VideoOutRenderer::Clear(uint32_t argb) {
-    FillRect(0, 0, kWidth, kHeight, argb);
+void VideoOutRenderer::Clear(uint32_t pixelValue) {
+    FillRect(0, 0, kWidth, kHeight, pixelValue);
 }
 
 void VideoOutRenderer::FillRect(
-    int x, int y, int width, int height, uint32_t argb) {
+    int x, int y, int width, int height, uint32_t pixelValue) {
     if (!initialized_ && videoMemory_ == nullptr) {
         return;
     }
@@ -160,7 +160,7 @@ void VideoOutRenderer::FillRect(
     for (int row = top; row < bottom; ++row) {
         uint32_t* destination = pixels + row * kWidth + left;
         for (int column = left; column < right; ++column) {
-            *destination++ = argb;
+            *destination++ = pixelValue;
         }
     }
 }
