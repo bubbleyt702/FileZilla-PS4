@@ -61,7 +61,8 @@ bool VideoOutRenderer::Initialize() {
         return false;
     }
 
-    sceVideoOutSetFlipRate(videoHandle_, ORBIS_VIDEO_OUT_FLIP_60HZ);
+    // OpenOrbis' graphics sample uses 0 for the normal 60 Hz flip rate.
+    sceVideoOutSetFlipRate(videoHandle_, 0);
     activeBuffer_ = 0;
     nextFlipArg_ = 1;
     initialized_ = true;
@@ -171,7 +172,10 @@ bool VideoOutRenderer::WaitForFlip(int64_t flipArg) {
         if (sceVideoOutGetFlipStatus(videoHandle_, &status) < 0) {
             return false;
         }
-        if (status.flipArg == flipArg) {
+
+        // Use >= so a later completed flip cannot leave us waiting forever
+        // if the event queue reports more than one completion at once.
+        if (status.flipArg >= flipArg) {
             return true;
         }
 
