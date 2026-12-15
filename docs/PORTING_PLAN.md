@@ -90,6 +90,20 @@ Test in order:
 | Input model | Desktop UI assumes mouse and keyboard | Add controller navigation without replacing the UI |
 | Storage/network access | Console APIs and paths differ | Validate file access and sockets in isolated tests |
 
+
+
+## Current backend work (2026-12-15)
+
+The first implementation slice is now committed:
+
+- wxUniversal is selected for generic controls, following the wxWidgets new-port guidance.
+- Orbis VideoOut framebuffer presentation and Pad polling are the intended native primitives.
+- A platform-neutral DualShock input edge translator is implemented in `ps4/platform/wx_orbis/input_bridge.{h,cpp}`.
+- Its host unit test passes with C++17, warnings-as-errors.
+- CI now compiles and runs that unit test.
+
+**This is not yet a wxWidgets backend.** There is no Orbis VideoOut renderer, no wxWindow/wxFrame implementation, no wx event loop, no PS4 executable, and no PKG. The next implementation slice is the native VideoOut framebuffer adapter, then the minimal wxUniversal window/drawing classes.
+
 ## Status and hardware test record
 
 No wxWidgets PS4 sample, FileZilla executable, or PKG is currently verified. Record each future test with commit SHA, workflow run, artifact, console firmware, result, and logs.
