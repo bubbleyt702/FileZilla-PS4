@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   build-sdl2:
-    name: Build, validate, and release native PS4 SDL2 PKG
+    name: Build, validate, and release FileZilla PS4 PKG
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout project
@@ -76,15 +76,14 @@ jobs:
           lld="$(find "$OO_PS4_TOOLCHAIN" -type f -name ld.lld -print -quit)"
           make clean
           make all CXX="${clangxx:-clang++}" LD="${lld:-ld.lld}" VERSION="0.1"
-          PKG="build/output/IV0000-FZPS40001_00-FZVIDEOOUTTEST01.pkg"
+          PKG="build/output/FileZilla.pkg"
           test -s "$PKG"
-          mv "$PKG" build/output/FileZilla-SDL2-Test.pkg
       - name: Validate PKG contents and runtime modules
         working-directory: ps4/platform/wx_orbis
         run: |
           set -euo pipefail
           TOOL="$OO_PS4_TOOLCHAIN/bin/linux/PkgTool.Core"
-          PKG="build/output/FileZilla-SDL2-Test.pkg"
+          PKG="build/output/FileZilla.pkg"
           "$TOOL" pkg_validate --verbose "$PKG"
           "$TOOL" pkg_listentries "$PKG" > build/output/pkg-entries.txt
           cat build/output/pkg-entries.txt
@@ -98,12 +97,12 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: FileZilla-SDL2-Test
+          name: FileZilla
           path: |
             ps4/platform/wx_orbis/build/output/eboot.bin
-            ps4/platform/wx_orbis/build/output/filezilla-sdl2.elf
-            ps4/platform/wx_orbis/build/output/filezilla-sdl2.oelf
-            ps4/platform/wx_orbis/build/output/FileZilla-SDL2-Test.pkg
+            ps4/platform/wx_orbis/build/output/filezilla.elf
+            ps4/platform/wx_orbis/build/output/filezilla.oelf
+            ps4/platform/wx_orbis/build/output/FileZilla.pkg
             ps4/platform/wx_orbis/build/output/pkg-entries.txt
           if-no-files-found: error
           retention-days: 30
@@ -114,6 +113,6 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
-          TAG="sdl2-test-${RUN_NUMBER}"
-          PKG="ps4/platform/wx_orbis/build/output/FileZilla-SDL2-Test.pkg"
-          gh release create "$TAG" "$PKG" --title "FileZilla SDL2 Test" --notes "Native PS4 SDL2 diagnostic package. Build commit: $GITHUB_SHA. This is not yet the original FileZilla desktop client."
+          TAG="filezilla-ps4-${RUN_NUMBER}"
+          PKG="ps4/platform/wx_orbis/build/output/FileZilla.pkg"
+          gh release create "$TAG" "$PKG" --title "FileZilla for PS4" --notes "Native PS4 SDL2 renderer diagnostic package. Build commit: $GITHUB_SHA. The complete FileZilla desktop client is still being ported; this package does not yet transfer files."
