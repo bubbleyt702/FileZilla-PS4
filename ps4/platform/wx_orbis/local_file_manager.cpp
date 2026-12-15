@@ -16,7 +16,7 @@ std::string Join(const std::string& base, const std::string& name) {
 bool ValidName(const std::string& name) {
     return !name.empty() && name != "." && name != ".." &&
            name.find('/') == std::string::npos &&
-           name.find('\\0') == std::string::npos;
+           name.find(char(0)) == std::string::npos;
 }
 }
 
