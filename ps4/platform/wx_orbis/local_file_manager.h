@@ -23,6 +23,7 @@ public:
     bool RenameSelected(const std::string& newName);
     bool DeleteSelected();
     bool CopySelectedTo(const std::string& destinationDirectory, bool move);
+    bool TransferPathTo(const std::string& sourcePath, const std::string& destinationDirectory, bool move);
 
     std::string SelectedPath() const;
     const std::string& Path() const { return path_; }
