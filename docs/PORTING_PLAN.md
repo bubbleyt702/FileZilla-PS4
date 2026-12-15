@@ -99,10 +99,10 @@ The first implementation slice is now committed:
 - wxUniversal is selected for generic controls, following the wxWidgets new-port guidance.
 - Orbis VideoOut framebuffer presentation and Pad polling are the intended native primitives.
 - A platform-neutral DualShock input edge translator is implemented in `ps4/platform/wx_orbis/input_bridge.{h,cpp}`; its host unit test passes in CI.
-- A native VideoOut renderer implementation is now present in `ps4/platform/wx_orbis/videoout_renderer.{h,cpp}`.
-- A standalone diagnostic-screen entry point is present in `ps4/platform/wx_orbis/videoout_smoke.cpp`.
+- A native VideoOut renderer and standalone smoke-test entry point are implemented in `ps4/platform/wx_orbis/`.
+- A dedicated GitHub Actions workflow now downloads OpenOrbis v0.5.4 and attempts to compile the smoke executable.
 
-**The VideoOut implementation is source-complete but not yet build- or hardware-verified.** It follows the OpenOrbis graphics sample's direct-memory framebuffer and flip-event pattern. The next gate is compiling it with the OpenOrbis SDK, packaging the smoke test, and verifying display output on PS4. There is still no wxWindow/wxFrame implementation, wx event loop, wxWidgets sample, FileZilla executable, or PKG.
+**The native build workflow has been added but its first run must be checked.** A successful build will produce an Orbis executable artifact, not an installable PKG. The next gate after compilation is packaging and PS4 hardware verification. There is still no wxWindow/wxFrame implementation, wx event loop, wxWidgets sample, or FileZilla executable.
 
 ## Status and hardware test record
 
