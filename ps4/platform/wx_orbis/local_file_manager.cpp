@@ -21,9 +21,12 @@ bool ValidName(const std::string& name) {
 }
 
 LocalFileManager::LocalFileManager() {
-    char current[4096]{};
-    if (getcwd(current, sizeof(current))) path_ = current;
-    else path_ = "/";
+    if (access("/data", R_OK | X_OK) == 0) path_ = "/data";
+    else {
+        char current[4096]{};
+        if (getcwd(current, sizeof(current))) path_ = current;
+        else path_ = "/";
+    }
     Refresh();
 }
 
