@@ -16,73 +16,99 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: filezilla-ps4-videoout-release
+  cancel-in-progress: false
+
 jobs:
   build-videoout-smoke:
-    name: Build and package native PS4 VideoOut smoke test
-    runs-on: ubuntu-24.04
+    name: Build, validate, and release native PS4 PKG
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
 
-      - name: Install build and image tools
+      - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld-18 make imagemagick unzip build-essential perl
+          sudo apt-get install -y make curl libicu-dev clang lld python3 librsvg2-bin imagemagick unzip
 
-      - name: Download OpenOrbis toolchain v0.5.4
+      - name: Install libssl1.1 for PkgTool.Core
         run: |
           set -euo pipefail
-          curl -fL --retry 3 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz -o "$RUNNER_TEMP/openorbis-toolchain.tar.gz"
-          tar -xzf "$RUNNER_TEMP/openorbis-toolchain.tar.gz" -C "$RUNNER_TEMP"
-          test -f "$RUNNER_TEMP/OpenOrbis/PS4Toolchain/link.x"
-          echo "OO_PS4_TOOLCHAIN=$RUNNER_TEMP/OpenOrbis/PS4Toolchain" >> "$GITHUB_ENV"
+          url="https://archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb"
+          curl -fL --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/libssl1.1.deb"
+          sudo dpkg -i "$RUNNER_TEMP/libssl1.1.deb"
 
-      - name: Build OpenSSL 1.1 runtime for legacy PkgTool.Core
+      - name: Download OpenOrbis Toolchain v0.5.4
         run: |
           set -euo pipefail
-          curl -fL --retry 3 https://www.openssl.org/source/openssl-1.1.1w.tar.gz -o "$RUNNER_TEMP/openssl-1.1.1w.tar.gz"
-          tar -xzf "$RUNNER_TEMP/openssl-1.1.1w.tar.gz" -C "$RUNNER_TEMP"
-          cd "$RUNNER_TEMP/openssl-1.1.1w"
-          ./config --prefix="$RUNNER_TEMP/openssl11" --openssldir="$RUNNER_TEMP/openssl11/ssl" shared no-tests
-          make -j2
-          make install_sw
-          test -f "$RUNNER_TEMP/openssl11/lib/libssl.so.1.1"
-          test -f "$RUNNER_TEMP/openssl11/lib/libcrypto.so.1.1"
-          echo "OPENSSL11_LIB=$RUNNER_TEMP/openssl11/lib" >> "$GITHUB_ENV"
+          curl -fL --retry 3 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz -o "$RUNNER_TEMP/oo.tar.gz"
+          mkdir -p "$RUNNER_TEMP/oo"
+          tar -xzf "$RUNNER_TEMP/oo.tar.gz" -C "$RUNNER_TEMP/oo"
+          root="$(dirname "$(find "$RUNNER_TEMP/oo" -name link.x -print -quit)")"
+          test -f "$root/link.x"
+          echo "OO_PS4_TOOLCHAIN=$root" >> "$GITHUB_ENV"
 
-      - name: Install LibOrbisPkg command-line packager
-        run: |
-          set -euo pipefail
-          TOOL_BIN="$OO_PS4_TOOLCHAIN/bin/linux"
-          curl -fL --retry 3 https://github.com/maxton/LibOrbisPkg/releases/download/v0.2/PkgTool.Core-linux-x64-0.2.231.zip -o "$RUNNER_TEMP/pkgtool.zip"
-          unzip -o "$RUNNER_TEMP/pkgtool.zip" -d "$TOOL_BIN"
-          chmod +x "$TOOL_BIN/PkgTool.Core"
-          test -x "$TOOL_BIN/PkgTool.Core"
-
-      - name: Build executable and installable PKG
+      - name: Prepare PS4 package assets and runtime modules
         working-directory: ps4/platform/wx_orbis
         run: |
           set -euo pipefail
-          export LD_LIBRARY_PATH="$OPENSSL11_LIB:${LD_LIBRARY_PATH:-}"
-          make clean
-          make all
+          mkdir -p sce_sys/about sce_module
+          rsvg-convert -w 512 -h 512 sce_sys/icon0.svg -o "$RUNNER_TEMP/icon0-rgba.png"
+          convert "$RUNNER_TEMP/icon0-rgba.png" -background black -alpha remove -alpha off -depth 8 PNG24:sce_sys/icon0.png
+          file sce_sys/icon0.png | grep -E '512 x 512, 8-bit/color RGB'
 
-      - name: Verify package output
+          right_sprx="$(find "$OO_PS4_TOOLCHAIN" -type f -name right.sprx -print -quit)"
+          libc_prx="$(find "$OO_PS4_TOOLCHAIN" -type f -name libc.prx -print -quit)"
+          fios_prx="$(find "$OO_PS4_TOOLCHAIN" -type f -name libSceFios2.prx -print -quit)"
+          test -n "$right_sprx"
+          test -n "$libc_prx"
+          test -n "$fios_prx"
+          cp "$right_sprx" sce_sys/about/right.sprx
+          cp "$libc_prx" sce_module/libc.prx
+          cp "$fios_prx" sce_module/libSceFios2.prx
+          ls -lh sce_sys/about/right.sprx sce_module/
+
+      - name: Build native executable and PKG
+        working-directory: ps4/platform/wx_orbis
         run: |
           set -euo pipefail
-          PKG="ps4/platform/wx_orbis/build/output/IV0000-FZPS40001_00-FZVIDEOOUTTEST01.pkg"
+          clangxx="$(find "$OO_PS4_TOOLCHAIN" -type f -name clang++ -print -quit)"
+          lld="$(find "$OO_PS4_TOOLCHAIN" -type f -name ld.lld -print -quit)"
+          make clean
+          make all CXX="${clangxx:-clang++}" LD="${lld:-ld.lld}" VERSION="0.1"
+          PKG="build/output/IV0000-FZPS40001_00-FZVIDEOOUTTEST01.pkg"
           test -s "$PKG"
-          ls -lh "$PKG"
+          mv "$PKG" build/output/FileZilla-VideoOut-Smoke-Test.pkg
+
+      - name: Validate PKG contents and runtime modules
+        working-directory: ps4/platform/wx_orbis
+        run: |
+          set -euo pipefail
+          TOOL="$OO_PS4_TOOLCHAIN/bin/linux/PkgTool.Core"
+          PKG="build/output/FileZilla-VideoOut-Smoke-Test.pkg"
+          "$TOOL" pkg_validate --verbose "$PKG"
+          "$TOOL" pkg_listentries "$PKG" > build/output/pkg-entries.txt
+          cat build/output/pkg-entries.txt
+          "$TOOL" pkg_extract --verbose "$PKG" build/output/extracted
+          test -s build/output/extracted/uroot/eboot.bin
+          test -s build/output/extracted/uroot/sce_sys/about/right.sprx
+          test -s build/output/extracted/uroot/sce_module/libc.prx
+          test -s build/output/extracted/uroot/sce_module/libSceFios2.prx
+          grep -q 'PARAM_SFO' build/output/pkg-entries.txt
+          grep -q 'ICON0_PNG' build/output/pkg-entries.txt
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: filezilla-videoout-smoke-${{ github.sha }}
+          name: FileZilla-VideoOut-Smoke-Test
           path: |
             ps4/platform/wx_orbis/build/output/eboot.bin
             ps4/platform/wx_orbis/build/output/videoout-smoke.elf
             ps4/platform/wx_orbis/build/output/videoout-smoke.oelf
-            ps4/platform/wx_orbis/build/output/IV0000-FZPS40001_00-FZVIDEOOUTTEST01.pkg
+            ps4/platform/wx_orbis/build/output/FileZilla-VideoOut-Smoke-Test.pkg
+            ps4/platform/wx_orbis/build/output/pkg-entries.txt
           if-no-files-found: error
           retention-days: 30
 
@@ -93,6 +119,6 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
-          TAG="v0.1.${RUN_NUMBER}"
-          PKG="ps4/platform/wx_orbis/build/output/IV0000-FZPS40001_00-FZVIDEOOUTTEST01.pkg"
-          gh release create "$TAG" "$PKG" --title "VideoOut Smoke Test $TAG" --notes "Automated native PS4 VideoOut smoke-test package. Build commit: $GITHUB_SHA. This is an early diagnostic package, not the FileZilla client."
+          TAG="videoout-smoke-${RUN_NUMBER}"
+          PKG="ps4/platform/wx_orbis/build/output/FileZilla-VideoOut-Smoke-Test.pkg"
+          gh release create "$TAG" "$PKG" --title "FileZilla VideoOut Smoke Test" --notes "Native PS4 VideoOut diagnostic package. Build commit: $GITHUB_SHA. This is a renderer test package, not the FileZilla client."
