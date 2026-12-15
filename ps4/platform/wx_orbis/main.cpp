@@ -8,6 +8,16 @@ namespace {
 FILE* gLog = nullptr;
 LocalFileManager gFiles;
 std::size_t gScroll = 0;
+enum class UiMode { Browser, Menu, Keyboard, ConfirmDelete };
+enum class KeyboardAction { CreateFolder, Rename };
+UiMode gMode = UiMode::Browser;
+KeyboardAction gKeyboardAction = KeyboardAction::CreateFolder;
+int gMenuSelection = 0, gKeyboardRow = 0, gKeyboardColumn = 0;
+std::string gInputText, gClipboardPath;
+bool gClipboardMove = false;
+std::string gStatus = "FILE MANAGER READY";
+const char* gMenuItems[] = {"NEW FOLDER", "RENAME", "DELETE", "COPY", "CUT", "PASTE", "CANCEL"};
+const char* gKeyboardRows[] = {"QWERTYUIOP", "ASDFGHJKL_", "ZXCVBNM012", "3456789.- "};
 
 void Log(const char* message) {
     std::puts(message);
@@ -94,6 +104,81 @@ std::string SizeText(std::uint64_t n) {
     if (n >= 1024ULL*1024ULL) return std::to_string(n/(1024ULL*1024ULL))+" MB";
     if (n >= 1024ULL) return std::to_string(n/1024ULL)+" KB";
     return std::to_string(n)+" B";
+}
+
+void OpenKeyboard(KeyboardAction action) {
+    gKeyboardAction = action; gInputText.clear();
+    if (action == KeyboardAction::Rename && !gFiles.Empty()) gInputText = gFiles.Entries()[gFiles.Selection()].name;
+    gKeyboardRow = 0; gKeyboardColumn = 0; gMode = UiMode::Keyboard;
+}
+void FinishKeyboard() {
+    bool ok = gKeyboardAction == KeyboardAction::CreateFolder ? gFiles.CreateDirectory(gInputText) : gFiles.RenameSelected(gInputText);
+    gStatus = ok ? "OPERATION COMPLETE" : gFiles.Error(); gMode = UiMode::Browser; gScroll = 0;
+}
+void RunMenuAction() {
+    switch (gMenuSelection) {
+    case 0: OpenKeyboard(KeyboardAction::CreateFolder); break;
+    case 1: if (gFiles.Empty()) gStatus = "SELECT AN ITEM FIRST"; else OpenKeyboard(KeyboardAction::Rename); break;
+    case 2: if (gFiles.Empty()) gStatus = "SELECT AN ITEM FIRST"; else gMode = UiMode::ConfirmDelete; break;
+    case 3: case 4:
+        if (gFiles.Empty()) gStatus = "SELECT AN ITEM FIRST";
+        else { gClipboardPath = gFiles.SelectedPath(); gClipboardMove = gMenuSelection == 4; gStatus = "CLIPBOARD READY"; gMode = UiMode::Browser; }
+        break;
+    case 5:
+        if (gClipboardPath.empty()) gStatus = "CLIPBOARD IS EMPTY";
+        else { bool ok = gFiles.TransferPathTo(gClipboardPath, gFiles.Path(), gClipboardMove); gStatus = ok ? "TRANSFER COMPLETE" : gFiles.Error(); if (ok && gClipboardMove) gClipboardPath.clear(); }
+        gMode = UiMode::Browser; break;
+    default: gMode = UiMode::Browser; break;
+    }
+}
+void HandleConfirm(bool yes) {
+    if (yes) { bool ok = gFiles.DeleteSelected(); gStatus = ok ? "DELETE COMPLETE" : gFiles.Error(); gScroll = 0; }
+    else gStatus = "DELETE CANCELLED";
+    gMode = UiMode::Browser;
+}
+void HandleGameController(SDL_GameControllerButton b) {
+    if (gMode == UiMode::Browser) {
+        if (b == SDL_CONTROLLER_BUTTON_DPAD_UP) gFiles.MoveSelection(-1);
+        else if (b == SDL_CONTROLLER_BUTTON_DPAD_DOWN) gFiles.MoveSelection(1);
+        else if (b == SDL_CONTROLLER_BUTTON_A) gFiles.EnterSelected();
+        else if (b == SDL_CONTROLLER_BUTTON_B) gFiles.GoParent();
+        else if (b == SDL_CONTROLLER_BUTTON_X) { gFiles.Refresh(); gStatus = "DIRECTORY REFRESHED"; }
+        else if (b == SDL_CONTROLLER_BUTTON_Y || b == SDL_CONTROLLER_BUTTON_START) { gMenuSelection = 0; gMode = UiMode::Menu; }
+    } else if (gMode == UiMode::Menu) {
+        if (b == SDL_CONTROLLER_BUTTON_DPAD_UP) gMenuSelection = (gMenuSelection + 6) % 7;
+        else if (b == SDL_CONTROLLER_BUTTON_DPAD_DOWN) gMenuSelection = (gMenuSelection + 1) % 7;
+        else if (b == SDL_CONTROLLER_BUTTON_A) RunMenuAction();
+        else if (b == SDL_CONTROLLER_BUTTON_B) gMode = UiMode::Browser;
+    } else if (gMode == UiMode::ConfirmDelete) {
+        if (b == SDL_CONTROLLER_BUTTON_A) HandleConfirm(true);
+        else if (b == SDL_CONTROLLER_BUTTON_B) HandleConfirm(false);
+    } else if (gMode == UiMode::Keyboard) {
+        if (b == SDL_CONTROLLER_BUTTON_DPAD_UP) gKeyboardRow = (gKeyboardRow + 3) % 4;
+        else if (b == SDL_CONTROLLER_BUTTON_DPAD_DOWN) gKeyboardRow = (gKeyboardRow + 1) % 4;
+        else if (b == SDL_CONTROLLER_BUTTON_DPAD_LEFT) gKeyboardColumn = (gKeyboardColumn + 9) % 10;
+        else if (b == SDL_CONTROLLER_BUTTON_DPAD_RIGHT) gKeyboardColumn = (gKeyboardColumn + 1) % 10;
+        else if (b == SDL_CONTROLLER_BUTTON_A) gInputText.push_back(gKeyboardRows[gKeyboardRow][gKeyboardColumn]);
+        else if (b == SDL_CONTROLLER_BUTTON_X && !gInputText.empty()) gInputText.pop_back();
+        else if (b == SDL_CONTROLLER_BUTTON_START) FinishKeyboard();
+        else if (b == SDL_CONTROLLER_BUTTON_B) gMode = UiMode::Browser;
+    }
+}
+void DrawModal(SDL_Renderer* r) {
+    SDL_Color white{245,247,249,255}, muted{170,181,190,255}, panel{43,51,60,255}, selected{35,105,155,255};
+    if (gMode == UiMode::Browser) return;
+    Fill(r,{510,170,900,700},panel);
+    if (gMode == UiMode::Menu) {
+        Text(r,550,195,"FILE OPERATIONS",white,3);
+        for (int i=0;i<7;++i) { int y=260+i*68; if (i==gMenuSelection) Fill(r,{540,y-10,820,52},selected); Text(r,570,y,gMenuItems[i],white,3); }
+        Text(r,550,760,"UP DOWN SELECT   CROSS OK   CIRCLE BACK",muted,2);
+    } else if (gMode == UiMode::ConfirmDelete) {
+        Text(r,550,205,"CONFIRM DELETE?",white,3); Text(r,550,350,"CROSS: DELETE",muted,2); Text(r,550,410,"CIRCLE: CANCEL",muted,2);
+    } else {
+        Text(r,550,195,gKeyboardAction==KeyboardAction::CreateFolder ? "CREATE FOLDER" : "RENAME ITEM",white,3);
+        Fill(r,{550,255,820,66},{25,31,37,255}); Text(r,570,280,gInputText.empty() ? "_" : gInputText,white,3);
+        for (int row=0;row<4;++row) for (int col=0;col<10;++col) { int x=550+col*82,y=355+row*72; if(row==gKeyboardRow && col==gKeyboardColumn) Fill(r,{x,y,72,56},selected); std::string k(1,gKeyboardRows[row][col]==' ' ? '_' : gKeyboardRows[row][col]); Text(r,x+20,y+18,k,white,2); }
+        Text(r,550,660,"CROSS TYPE   SQUARE BACKSPACE",muted,2); Text(r,550,710,"OPTIONS SAVE   CIRCLE CANCEL",muted,2);
+    }
 }
 
 void Draw(SDL_Renderer* r) {
