@@ -1,28 +1,78 @@
-# FileZilla-PS4
+# 🟥 FileZilla for PS4
 
-A research and porting project to run the **original FileZilla desktop client natively on PlayStation 4 (Orbis OS)**.
+<p align="center">
+  <strong>Bringing the FileZilla desktop client to PlayStation 4 (Orbis OS)</strong><br>
+  A native homebrew porting project — built with the OpenOrbis toolchain.
+</p>
 
-The target remains the original FileZilla application and its wxWidgets interface. SDL2 is now being used for the first PS4 graphics/input diagnostic gate; it is not a replacement FileZilla UI.
+<p align="center">
+  <img src="ps4/platform/wx_orbis/sce_sys/icon0.svg" alt="FileZilla icon" width="128">
+</p>
 
-## Target
+---
 
-- Console: jailbroken PlayStation 4 (initial hardware target: PS4 Slim, firmware 12.52)
-- Runtime: native Orbis application
-- Output goal: installable PS4 `.pkg`
-- Build system: GitHub Actions
-- Application goal: original FileZilla desktop client
+## 🎯 Project goal
 
-## Current diagnostic stage
+Port the **original FileZilla desktop client** to run natively on a jailbroken PS4. The intended app remains FileZilla with its wxWidgets interface and familiar file-transfer workflow.
 
-The current SDL2 package is only a renderer/startup test. It initializes SDL video, creates a window and renderer, and continuously draws a test pattern. Joystick initialization is optional and isolated from video startup.
+The long-term goal is to connect from the PS4 to FTP, FTPS and SFTP servers hosted by a PC, phone or other compatible device.
 
-The previous direct VideoOut smoke test crashed on hardware and is no longer used by the active build. The SDL2 test still needs to be installed and tested on a PS4. A successful CI build alone does not prove runtime compatibility.
+## 🧪 Current status
 
-## Porting direction
+<details>
+  <summary><strong>SDL2 platform milestone — working on hardware</strong></summary>
 
-1. Establish a stable SDL2 video and input layer on Orbis.
-2. Bring up the wxWidgets platform integration using that proven layer where technically appropriate.
-3. Integrate the pinned upstream FileZilla source and its dependencies.
-4. Build and validate the complete native PKG on real PS4 hardware.
+  - ✅ SDL2 video initialization
+  - ✅ SDL2 window and renderer creation
+  - ✅ Continuous rendering on a PS4 Slim running firmware 12.52
+  - ✅ User-confirmed launch without crashes
+  - 🛠️ Controller input integration and testing
+  - ⏳ wxWidgets platform integration
+  - ⏳ Upstream FileZilla source and dependency integration
+  - ⏳ FTP / FTPS / SFTP client functionality
+</details>
 
-The actual FileZilla client is not yet included in this diagnostic package.
+> ⚠️ **Important:** The current installable package is still an SDL2 renderer diagnostic. It is not yet the complete FileZilla client and does not currently transfer files.
+
+## 🧭 Porting roadmap
+
+| Stage | Work | Status |
+|---|---|---|
+| 1 | Establish stable native SDL2 rendering | ✅ Hardware-tested |
+| 2 | Add and validate PS4 controller input | 🛠️ In progress |
+| 3 | Bring up wxWidgets on Orbis | ⏳ Planned |
+| 4 | Integrate upstream FileZilla and dependencies | ⏳ Planned |
+| 5 | Implement and test complete client workflow | ⏳ Planned |
+
+## 📦 Build
+
+The project uses **GitHub Actions** and the **OpenOrbis PS4 Toolchain** to compile and package the current SDL2 diagnostic as a PS4 PKG.
+
+1. Open the repository's **Actions** tab.
+2. Select **Native SDL2 PS4 build and release**.
+3. Run the workflow with **Run workflow**, or push a change to the configured source paths.
+4. Download the generated **FileZilla.pkg** from the workflow artifacts or its GitHub Release.
+
+## 🕹️ Target platform
+
+- **Console:** PlayStation 4 (Orbis OS)
+- **Test hardware:** PS4 Slim, firmware 12.52
+- **Toolchain:** OpenOrbis
+- **Graphics foundation:** SDL2
+- **Build automation:** GitHub Actions
+- **Package title:** FileZilla
+- **Title ID:** FZPS40001
+
+## 🖼️ App icon
+
+The PS4 package uses the FileZilla brand mark as its application icon. The mark is sourced from the [Simple Icons FileZilla entry](https://simpleicons.org/?q=filezilla). FileZilla is a trademark of its respective owner; this community port is not an official or endorsed FileZilla release.
+
+## 🤝 Contributing
+
+Issues, reproducible test results and technically grounded porting work are welcome. Please distinguish CI build success from tests performed on an actual PS4.
+
+---
+
+<p align="center">
+  <strong>🚧 Experimental homebrew project — the native FileZilla client is still being ported.</strong>
+</p>
