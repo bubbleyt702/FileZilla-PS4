@@ -21,13 +21,16 @@ bool ValidName(const std::string& name) {
 }
 
 LocalFileManager::LocalFileManager() {
-    if (access("/data", R_OK | X_OK) == 0) path_ = "/data";
-    else {
-        char current[4096]{};
-        if (getcwd(current, sizeof(current))) path_ = current;
-        else path_ = "/";
+    // Start at the filesystem root so the user can browse all mounted locations.
+    // /data is only one directory and may be empty on a given PS4 setup.
+    path_ = "/";
+    if (!Refresh()) {
+        // Fall back to the app data directory if the root cannot be enumerated.
+        if (access("/data", R_OK | X_OK) == 0) {
+            path_ = "/data";
+            Refresh();
+        }
     }
-    Refresh();
 }
 
 bool LocalFileManager::SetError(const std::string& message) {
