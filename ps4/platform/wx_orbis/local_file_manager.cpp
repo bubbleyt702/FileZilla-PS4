@@ -141,28 +141,31 @@ bool LocalFileManager::DeleteSelected() {
 }
 
 bool LocalFileManager::CopySelectedTo(const std::string& destinationDirectory, bool move) {
-    error_.clear();
     if (entries_.empty() || selected_ >= entries_.size())
         return SetError("Select an item first");
-    const LocalEntry entry = entries_[selected_];
-    if (entry.directory) return SetError("Folder copy is not available yet");
+    return TransferPathTo(SelectedPath(), destinationDirectory, move);
+}
 
-    const std::string source = SelectedPath();
-    const std::string destination = Join(destinationDirectory, entry.name);
-    struct stat info{};
-    if (lstat(destination.c_str(), &info) == 0)
+bool LocalFileManager::TransferPathTo(const std::string& source, const std::string& destinationDirectory, bool move) {
+    error_.clear();
+    struct stat sourceInfo{};
+    if (lstat(source.c_str(), &sourceInfo) != 0)
+        return SetError(std::string("Source not found: ") + std::strerror(errno));
+    if (!S_ISREG(sourceInfo.st_mode))
+        return SetError("Only regular files can be copied or moved");
+
+    const std::size_t slash = source.find_last_of('/');
+    const std::string name = slash == std::string::npos ? source : source.substr(slash + 1);
+    if (!ValidName(name)) return SetError("Invalid source filename");
+    const std::string destination = Join(destinationDirectory, name);
+    struct stat existing{};
+    if (lstat(destination.c_str(), &existing) == 0)
         return SetError("Destination already exists; overwrite is disabled");
     if (errno != ENOENT)
         return SetError(std::string("Cannot check destination: ") + std::strerror(errno));
 
     const int input = open(source.c_str(), O_RDONLY);
     if (input < 0) return SetError(std::string("Open source failed: ") + std::strerror(errno));
-    struct stat sourceInfo{};
-    if (fstat(input, &sourceInfo) != 0 || !S_ISREG(sourceInfo.st_mode)) {
-        close(input);
-        return SetError("Only regular files can be copied");
-    }
-
     const int output = open(destination.c_str(), O_WRONLY | O_CREAT | O_EXCL, sourceInfo.st_mode & 0777);
     if (output < 0) {
         const std::string why = std::strerror(errno);
