@@ -1,0 +1,36 @@
+name: Source validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate project structure and porting notes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check required project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s README.md
+          test -s docs/PORTING_PLAN.md
+          test -s .gitignore
+          grep -q "wxWidgets" README.md
+          grep -q "Gate 1" docs/PORTING_PLAN.md
+          echo "Repository structure and porting documentation are present."
+
+      - name: Report current build scope
+        run: |
+          echo "This workflow validates project scaffolding only."
+          echo "It does not compile wxWidgets, FileZilla, an Orbis executable, or a PKG."
+          echo "Native build jobs will be added after the PS4 toolchain and wxWidgets backend are verified."
