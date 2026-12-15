@@ -23,7 +23,7 @@ LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TO
 
 .PHONY: all clean check-toolchain package
 all: package
-package: check-toolchain $(OUTPUT_DIR)/$(TARGET).pkg
+package: check-toolchain $(OUTPUT_DIR)/$(CONTENT_ID).pkg
 
 check-toolchain:
 	@test -n "$(OO_PS4_TOOLCHAIN)" || (echo "OO_PS4_TOOLCHAIN is not set"; exit 1)
@@ -49,7 +49,7 @@ $(OUTPUT_DIR)/$(TARGET).elf: $(OBJECTS) | $(OUTPUT_DIR)
 $(OUTPUT_DIR)/eboot.bin: $(OUTPUT_DIR)/$(TARGET).elf
 	$(TOOLCHAIN)/bin/linux/create-fself -in="$<" -out="$(OUTPUT_DIR)/$(TARGET).oelf" --eboot "$@" --paid 0x3800000000000011
 
-$(OUTPUT_DIR)/$(TARGET).pkg: $(OUTPUT_DIR)/eboot.bin $(ICON_SOURCE) | $(PKG_DIR) $(OUTPUT_DIR)
+$(OUTPUT_DIR)/$(CONTENT_ID).pkg: $(OUTPUT_DIR)/eboot.bin $(ICON_SOURCE) | $(PKG_DIR) $(OUTPUT_DIR)
 	rm -rf "$(PKG_DIR)"
 	mkdir -p "$(PKG_DIR)/sce_sys/about"
 	cp "$(OUTPUT_DIR)/eboot.bin" "$(PKG_DIR)/eboot.bin"
