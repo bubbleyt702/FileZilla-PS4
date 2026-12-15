@@ -226,11 +226,12 @@ void Draw(SDL_Renderer* r) {
     Text(r,rightX+28,top+270,"LOCAL BROWSING IS ACTIVE",green,2);
 
     Fill(r,{28,930,1864,112},header);
-    Text(r,52,950,"X OPEN FOLDER",white,2);
-    Text(r,360,950,"O PARENT",white,2);
-    Text(r,610,950,"UP DOWN SELECT",white,2);
-    Text(r,1000,950,"SQUARE REFRESH",white,2);
-    Text(r,52,1000,"READ ONLY BROWSER - FILE TRANSFERS ARE NOT IMPLEMENTED YET",muted,2);
+    Text(r,52,950,"CROSS OPEN   CIRCLE PARENT   TRIANGLE FILE OPERATIONS",white,2);
+    Text(r,52,990,"UP DOWN SELECT   SQUARE REFRESH",muted,2);
+    std::string status=gStatus;
+    if(status.size()>100) status=status.substr(0,100);
+    Text(r,970,990,status,green,2);
+    DrawModal(r);
     SDL_RenderPresent(r);
 }
 
@@ -265,22 +266,27 @@ int main(int, char**) {
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
             if(event.type==SDL_KEYDOWN) {
-                if(event.key.keysym.sym==SDLK_UP) Navigate(-1);
-                else if(event.key.keysym.sym==SDLK_DOWN) Navigate(1);
-                else if(event.key.keysym.sym==SDLK_RETURN) gFiles.EnterSelected();
-                else if(event.key.keysym.sym==SDLK_BACKSPACE) gFiles.GoParent();
-                else if(event.key.keysym.sym==SDLK_r) gFiles.Refresh();
+                const SDL_Keycode key=event.key.keysym.sym;
+                if(key==SDLK_UP) Navigate(-1);
+                else if(key==SDLK_DOWN) Navigate(1);
+                else if(gMode==UiMode::Keyboard && key==SDLK_LEFT) gKeyboardColumn=(gKeyboardColumn+9)%10;
+                else if(gMode==UiMode::Keyboard && key==SDLK_RIGHT) gKeyboardColumn=(gKeyboardColumn+1)%10;
+                else if(gMode==UiMode::Keyboard && key==SDLK_RETURN) FinishKeyboard();
+                else if(gMode==UiMode::Keyboard && key==SDLK_BACKSPACE && !gInputText.empty()) gInputText.pop_back();
+                else if(key==SDLK_ESCAPE) { if(gMode==UiMode::ConfirmDelete) HandleConfirm(false); else gMode=UiMode::Browser; }
+                else if(key==SDLK_RETURN && gMode==UiMode::Browser) gFiles.EnterSelected();
+                else if(key==SDLK_BACKSPACE && gMode==UiMode::Browser) gFiles.GoParent();
+                else if(key==SDLK_r && gMode==UiMode::Browser) { gFiles.Refresh(); gStatus="DIRECTORY REFRESHED"; }
+                else if(key==SDLK_t && gMode==UiMode::Browser) { gMenuSelection=0; gMode=UiMode::Menu; }
+            } else if(event.type==SDL_TEXTINPUT && gMode==UiMode::Keyboard) {
+                gInputText += event.text.text;
             } else if(event.type==SDL_JOYHATMOTION) {
                 if(event.jhat.value & SDL_HAT_UP) Navigate(-1);
                 else if(event.jhat.value & SDL_HAT_DOWN) Navigate(1);
+                else if(event.jhat.value & SDL_HAT_LEFT && gMode==UiMode::Keyboard) gKeyboardColumn=(gKeyboardColumn+9)%10;
+                else if(event.jhat.value & SDL_HAT_RIGHT && gMode==UiMode::Keyboard) gKeyboardColumn=(gKeyboardColumn+1)%10;
             } else if(event.type==SDL_JOYBUTTONDOWN) HandleButton(event.jbutton.button);
-            else if(event.type==SDL_CONTROLLERBUTTONDOWN) {
-                if(event.cbutton.button==SDL_CONTROLLER_BUTTON_DPAD_UP) Navigate(-1);
-                else if(event.cbutton.button==SDL_CONTROLLER_BUTTON_DPAD_DOWN) Navigate(1);
-                else if(event.cbutton.button==SDL_CONTROLLER_BUTTON_A) gFiles.EnterSelected();
-                else if(event.cbutton.button==SDL_CONTROLLER_BUTTON_B) gFiles.GoParent();
-                else if(event.cbutton.button==SDL_CONTROLLER_BUTTON_X) gFiles.Refresh();
-            }
+            else if(event.type==SDL_CONTROLLERBUTTONDOWN) HandleGameController(static_cast<SDL_GameControllerButton>(event.cbutton.button));
         }
         Draw(renderer);
         SDL_Delay(16);
