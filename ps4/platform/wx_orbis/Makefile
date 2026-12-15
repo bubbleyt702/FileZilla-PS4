@@ -14,7 +14,7 @@ LD ?= ld.lld
 PKGTOOL := $(TOOLCHAIN)/bin/linux/PkgTool.Core
 CREATE_GP4 := $(TOOLCHAIN)/bin/linux/create-gp4
 TARGET := filezilla
-SOURCES := main.cpp
+SOURCES := main.cpp local_file_manager.cpp
 OBJECTS := $(patsubst %.cpp,$(OBJ_DIR)/%.o,$(SOURCES))
 PKG := $(OUTPUT_DIR)/FileZilla.pkg
 
