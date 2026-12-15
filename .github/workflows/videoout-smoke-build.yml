@@ -1,0 +1,59 @@
+name: Native VideoOut smoke build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ps4/platform/wx_orbis/**"
+      - ".github/workflows/videoout-smoke-build.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "ps4/platform/wx_orbis/**"
+      - ".github/workflows/videoout-smoke-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-videoout-smoke:
+    name: Build native PS4 VideoOut smoke test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Install LLVM and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 make
+
+      - name: Download OpenOrbis toolchain v0.5.4
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 \
+            https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz \
+            -o "$RUNNER_TEMP/openorbis-toolchain.tar.gz"
+          mkdir -p "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP/openorbis-toolchain.tar.gz" -C "$RUNNER_TEMP"
+          test -f "$RUNNER_TEMP/OpenOrbis/PS4Toolchain/link.x"
+          echo "OO_PS4_TOOLCHAIN=$RUNNER_TEMP/OpenOrbis/PS4Toolchain" >> "$GITHUB_ENV"
+
+      - name: Build Orbis executable
+        working-directory: ps4/platform/wx_orbis
+        run: |
+          set -euo pipefail
+          make clean
+          make all
+
+      - name: Upload native build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: filezilla-videoout-smoke-${{ github.sha }}
+          path: |
+            ps4/platform/wx_orbis/build/output/eboot.bin
+            ps4/platform/wx_orbis/build/output/videoout-smoke.elf
+            ps4/platform/wx_orbis/build/output/videoout-smoke.oelf
+          if-no-files-found: error
+          retention-days: 14
