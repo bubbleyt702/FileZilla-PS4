@@ -2,7 +2,7 @@
 TITLE := FileZilla
 VERSION ?= 0.1
 TITLE_ID := FZPS40001
-CONTENT_ID := IV0000-FZPS40001_00-FZVIDEOOUTTEST01
+CONTENT_ID := IV0000-FZPS40001_00-FILEZILLAPS40001
 
 TOOLCHAIN := $(OO_PS4_TOOLCHAIN)
 BUILD_DIR := build
@@ -13,10 +13,10 @@ CXX ?= clang++
 LD ?= ld.lld
 PKGTOOL := $(TOOLCHAIN)/bin/linux/PkgTool.Core
 CREATE_GP4 := $(TOOLCHAIN)/bin/linux/create-gp4
-TARGET := filezilla-sdl2
+TARGET := filezilla
 SOURCES := main.cpp
 OBJECTS := $(patsubst %.cpp,$(OBJ_DIR)/%.o,$(SOURCES))
-PKG := $(OUTPUT_DIR)/$(CONTENT_ID).pkg
+PKG := $(OUTPUT_DIR)/FileZilla.pkg
 
 CXXFLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c -O2 -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -isystem $(TOOLCHAIN)/include/c++/v1 -Wall -Wextra
 LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib -lSDL2 -lScePad -lSceUserService -lSceVideoOut -lSceAudioOut -lSceSysmodule -lkernel -lc++ -lc $(TOOLCHAIN)/lib/crt1.o
