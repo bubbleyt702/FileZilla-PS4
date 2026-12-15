@@ -98,11 +98,11 @@ The first implementation slice is now committed:
 
 - wxUniversal is selected for generic controls, following the wxWidgets new-port guidance.
 - Orbis VideoOut framebuffer presentation and Pad polling are the intended native primitives.
-- A platform-neutral DualShock input edge translator is implemented in `ps4/platform/wx_orbis/input_bridge.{h,cpp}`.
-- Its host unit test passes with C++17, warnings-as-errors.
-- CI now compiles and runs that unit test.
+- A platform-neutral DualShock input edge translator is implemented in `ps4/platform/wx_orbis/input_bridge.{h,cpp}`; its host unit test passes in CI.
+- A native VideoOut renderer implementation is now present in `ps4/platform/wx_orbis/videoout_renderer.{h,cpp}`.
+- A standalone diagnostic-screen entry point is present in `ps4/platform/wx_orbis/videoout_smoke.cpp`.
 
-**This is not yet a wxWidgets backend.** There is no Orbis VideoOut renderer, no wxWindow/wxFrame implementation, no wx event loop, no PS4 executable, and no PKG. The next implementation slice is the native VideoOut framebuffer adapter, then the minimal wxUniversal window/drawing classes.
+**The VideoOut implementation is source-complete but not yet build- or hardware-verified.** It follows the OpenOrbis graphics sample's direct-memory framebuffer and flip-event pattern. The next gate is compiling it with the OpenOrbis SDK, packaging the smoke test, and verifying display output on PS4. There is still no wxWindow/wxFrame implementation, wx event loop, wxWidgets sample, FileZilla executable, or PKG.
 
 ## Status and hardware test record
 
