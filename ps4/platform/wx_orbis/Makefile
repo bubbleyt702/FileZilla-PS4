@@ -11,8 +11,8 @@ BUILD_DIR   := build
 OBJ_DIR     := $(BUILD_DIR)/obj
 OUTPUT_DIR  := $(BUILD_DIR)/output
 CC          ?= clang-18
-CXX         ?= clang++-18
-LD          ?= ld.lld-18
+CXX         := clang++-18
+LD          := ld.lld-18
 
 TARGET      := videoout-smoke
 SOURCES     := videoout_smoke.cpp videoout_renderer.cpp
