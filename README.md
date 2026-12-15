@@ -26,27 +26,28 @@ The long-term goal is to connect from the PS4 to FTP, FTPS and SFTP servers host
   - ✅ SDL2 window and renderer creation
   - ✅ Continuous rendering on a PS4 Slim running firmware 12.52
   - ✅ User-confirmed launch without crashes
-  - 🛠️ Controller input integration and testing
+  - ✅ Initial local directory browser (read-only)
+  - 🛠️ Controller navigation and on-console verification
+  - ⏳ Remote FTP directory listing and transfer queue
   - ⏳ wxWidgets platform integration
   - ⏳ Upstream FileZilla source and dependency integration
-  - ⏳ FTP / FTPS / SFTP client functionality
 </details>
 
-> ⚠️ **Important:** The current installable package is still an SDL2 renderer diagnostic. It is not yet the complete FileZilla client and does not currently transfer files.
+> ⚠️ **Current scope:** The package now includes an SDL2-based, read-only local directory browser. Remote browsing, file operations, transfers, and the original wxWidgets FileZilla interface are not implemented yet.
 
 ## 🧭 Porting roadmap
 
 | Stage | Work | Status |
 |---|---|---|
 | 1 | Establish stable native SDL2 rendering | ✅ Hardware-tested |
-| 2 | Add and validate PS4 controller input | 🛠️ In progress |
-| 3 | Bring up wxWidgets on Orbis | ⏳ Planned |
-| 4 | Integrate upstream FileZilla and dependencies | ⏳ Planned |
-| 5 | Implement and test complete client workflow | ⏳ Planned |
+| 2 | Add local directory browsing and navigation | 🛠️ CI validation; hardware test pending |
+| 3 | Add remote FTP listing and transfer queue | ⏳ Planned |
+| 4 | Bring up wxWidgets on Orbis | ⏳ Planned |
+| 5 | Integrate upstream FileZilla and dependencies | ⏳ Planned |
 
 ## 📦 Build
 
-The project uses **GitHub Actions** and the **OpenOrbis PS4 Toolchain** to compile and package the current SDL2 diagnostic as a PS4 PKG.
+The project uses **GitHub Actions** and the **OpenOrbis PS4 Toolchain** to compile and package the current SDL2 local-browser milestone as a PS4 PKG.
 
 1. Open the repository's **Actions** tab.
 2. Select **Native SDL2 PS4 build and release**.
