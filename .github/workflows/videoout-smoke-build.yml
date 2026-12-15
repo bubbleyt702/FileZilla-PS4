@@ -75,8 +75,12 @@ jobs:
           clangxx="$(find "$OO_PS4_TOOLCHAIN" -type f -name clang++ -print -quit)"
           lld="$(find "$OO_PS4_TOOLCHAIN" -type f -name ld.lld -print -quit)"
           make clean
-          make all CXX="${clangxx:-clang++}" LD="${lld:-ld.lld}" VERSION="0.1"
-          PKG="build/output/FileZilla.pkg"
+          VERSION="1.0"
+          make all CXX="${clangxx:-clang++}" LD="${lld:-ld.lld}" VERSION="$VERSION"
+          PKG="build/output/FileZilla V1.0.pkg"
+          test -s "$PKG"
+          mv "$PKG" "build/output/FileZilla V${VERSION}.pkg"
+          PKG="build/output/FileZilla V${VERSION}.pkg"
           test -s "$PKG"
       - name: Validate PKG contents and runtime modules
         working-directory: ps4/platform/wx_orbis
@@ -102,7 +106,7 @@ jobs:
             ps4/platform/wx_orbis/build/output/eboot.bin
             ps4/platform/wx_orbis/build/output/filezilla.elf
             ps4/platform/wx_orbis/build/output/filezilla.oelf
-            ps4/platform/wx_orbis/build/output/FileZilla.pkg
+            ps4/platform/wx_orbis/build/output/FileZilla V1.0.pkg
             ps4/platform/wx_orbis/build/output/pkg-entries.txt
           if-no-files-found: error
           retention-days: 30
@@ -110,7 +114,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_NUMBER: ${{ github.run_number }}
+          VERSION: "1.0"
         run: |
           set -euo pipefail
           TAG="filezilla-ps4-${RUN_NUMBER}"
