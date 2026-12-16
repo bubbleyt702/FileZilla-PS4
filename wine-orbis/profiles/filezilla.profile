@@ -17,6 +17,7 @@ scaling = fit
 view = desktop
 
 [input]
+preset = filezilla
 mode = keyboard
 mouse = touchpad
 mouse_speed = 400
