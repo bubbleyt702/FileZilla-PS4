@@ -1,82 +1,56 @@
-# 🟥 FileZilla for PS4
+# FileZilla for PS4
 
-<p align="center">
-  <strong>Bringing the FileZilla desktop client to PlayStation 4 (Orbis OS)</strong><br>
-  A native homebrew porting project — built with the OpenOrbis toolchain.
-</p>
+Run the **original Windows FileZilla Client** on a jailbroken PS4 through the separately installed Orbis-Win / OrbisDesk Wine runtime.
 
-<p align="center">
-  <img src="ps4/platform/wx_orbis/sce_sys/icon0.svg" alt="FileZilla icon" width="128">
-</p>
+## Current direction: Orbis-Wine
 
----
+The main target is the real FileZilla desktop application, not a reimplementation. The PS4 uses the Orbis-Wine runtime for Windows compatibility; this repository supplies the FileZilla application bundle, launcher profile and controller input preset.
 
-## 🎯 Project goal
+- Original FileZilla Windows x64 portable client.
+- Orbis-Wine profile with GDI desktop rendering.
+- DualShock 4 touchpad mapped as a mouse.
+- FTP, FTPS and SFTP are intended protocol targets; each must be tested on the actual console.
+- No duplicate Wine runtime is bundled.
 
-Port the **original FileZilla desktop client** to run natively on a jailbroken PS4. The intended app remains FileZilla with its wxWidgets interface and familiar file-transfer workflow.
-
-The long-term goal is to connect from the PS4 to FTP, FTPS and SFTP servers hosted by a PC, phone or other compatible device.
-
-## 🧪 Current status
-
-<details>
-  <summary><strong>SDL2 platform milestone — working on hardware</strong></summary>
-
-  - ✅ SDL2 video initialization
-  - ✅ SDL2 window and renderer creation
-  - ✅ Continuous rendering on a PS4 Slim running firmware 12.52
-  - ✅ User-confirmed launch without crashes
-  - ✅ Local directory listing and navigation
-  - ✅ Create folders, rename items, and delete files / empty folders
-  - ✅ Local file copy and move between folders (no overwrite)
-  - ✅ Controller-operated action menu and on-screen filename keyboard
-  - 🛠️ PS4 hardware testing of local file operations
-  - ⏳ Remote FTP directory listing and local/remote transfers
-  - ⏳ wxWidgets platform integration
-  - ⏳ Upstream FileZilla source and dependency integration
-</details>
-
-> ⚠️ **Current scope:** The SDL2 milestone now has working local filesystem operations in the codebase. It is not yet the original wxWidgets FileZilla interface. Remote FTP browsing, network transfers, recursive folder copy, and SFTP/FTPS are not implemented yet.
-
-## 🧭 Porting roadmap
-
-| Stage | Work | Status |
-|---|---|---|
-| 1 | Establish stable native SDL2 rendering | ✅ Hardware-tested |
-| 2 | Build local file manager and file operations | 🛠️ Host tests passed; PS4 hardware test pending |
-| 3 | Add remote FTP listing and transfer queue | ⏳ Planned |
-| 4 | Bring up wxWidgets on Orbis | ⏳ Planned |
-| 5 | Integrate upstream FileZilla and dependencies | ⏳ Planned |
-
-## 📦 Build
-
-The project uses **GitHub Actions** and the **OpenOrbis PS4 Toolchain** to compile and package the current SDL2 local-file-manager milestone as `FileZilla V1.0.pkg`.
+## Build the setup bundle
 
 1. Open the repository's **Actions** tab.
-2. Select **Native SDL2 PS4 build and release**.
-3. Run the workflow with **Run workflow**, or push a change to the configured source paths.
-4. Download **FileZilla V1.0.pkg** from the workflow artifacts or the `v1.0` GitHub Release.
+2. Run **FileZilla Orbis-Wine bundle** (or push a change under `wine-orbis/`).
+3. Download the `FileZilla-Wine-Setup` artifact.
+4. Follow [wine-orbis/README.md](wine-orbis/README.md).
 
-## 🕹️ Target platform
+The bundle contains the official FileZilla portable ZIP, the Orbis-Win profile, the controller preset and a prefix preparation helper.
 
-- **Console:** PlayStation 4 (Orbis OS)
-- **Test hardware:** PS4 Slim, firmware 12.52
-- **Toolchain:** OpenOrbis
-- **Graphics foundation:** SDL2
-- **Build automation:** GitHub Actions
-- **Package title:** FileZilla
-- **Title ID:** FZPS40001
+**Important:** this is a Wine setup bundle, not a standalone PS4 PKG. Orbis-Win / OrbisDesk is the PS4 app that provides Wine. The profile and a complete matching Wine prefix are installed into its data directory.
 
-## 🖼️ App icon
+## Prefix requirement
 
-The PS4 package uses the FileZilla brand mark as its application icon. The mark is sourced from the [Simple Icons FileZilla entry](https://simpleicons.org/?q=filezilla). FileZilla is a trademark of its respective owner; this community port is not an official or endorsed FileZilla release.
+Orbis-Win requires a complete Wine prefix generated with the same pinned Wine build as the runtime installed on the PS4. A random Wine, Proton or CrossOver prefix is not interchangeable. The official Orbis-Win guide explains the matching host build and the `pw_prefix.py push` procedure:
 
-## 🤝 Contributing
+https://github.com/plastikman/orbis-win/blob/main/docs/INSTALLING-GAMES.md
 
-Issues, reproducible test results and technically grounded porting work are welcome. Please distinguish CI build success from tests performed on an actual PS4.
+The helper in `wine-orbis/prepare-prefix.sh` creates the FileZilla directory inside a matching prefix. The transfer step must use the Orbis-Win prefix tooling so its registry, CPU backend and symlink metadata are prepared for the console.
 
----
+## Hardware status
 
-<p align="center">
-  <strong>🚧 Experimental homebrew project — the native FileZilla client is still being ported.</strong>
-</p>
+- ✅ The earlier SDL2 diagnostic prototype launched on a PS4 Slim running firmware 12.52 without crashing (user-tested).
+- 🛠️ Orbis-Wine FileZilla profile and bundle scaffolding added.
+- ⏳ FileZilla startup under Wine not yet tested on the user's PS4.
+- ⏳ Controller pointer, FTP, FTPS, SFTP and file transfers not yet hardware-verified.
+
+Do not interpret a successful GitHub Actions bundle build as proof of PS4 compatibility.
+
+## Legacy native prototype
+
+The repository retains the earlier SDL2 local file manager and OpenOrbis experiments under `ps4/platform/wx_orbis/`. That prototype is a fallback and is **not** the original FileZilla client. The new Orbis-Wine route is the primary direction.
+
+## Target
+
+- Console: PS4 Slim, firmware 12.52 (user test target)
+- Runtime: separately installed Orbis-Win / OrbisDesk
+- Windows app: official FileZilla Client x64 portable build
+- Repository: https://github.com/bubbleyt702/FileZilla-PS4
+
+## Licensing
+
+FileZilla is distributed under the GNU GPL. The setup workflow downloads the portable client from the FileZilla Project; this repository does not claim to be an official FileZilla release or to be endorsed by its developers.
