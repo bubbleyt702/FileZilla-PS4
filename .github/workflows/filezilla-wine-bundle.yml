@@ -44,7 +44,7 @@ jobs:
           if data[:2] != b"MZ":
               raise SystemExit("filezilla.exe is not a PE executable")
           pe = struct.unpack_from("<I", data, 0x3c)[0]
-          if data[pe:pe+4] != b"PE\\0\\0":
+          if data[pe:pe+4] != bytes.fromhex("50450000"):
               raise SystemExit("invalid PE signature")
           machine = struct.unpack_from("<H", data, pe+4)[0]
           magic = struct.unpack_from("<H", data, pe+24)[0]
