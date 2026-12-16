@@ -19,20 +19,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download and extract the official FileZilla Windows installer
+      - name: Retrieve and verify the official FileZilla Windows installer
         shell: bash
         run: |
           set -euo pipefail
           VERSION="3.72.1"
-          URL="https://download.filezilla-project.org/client/FileZilla_${VERSION}_win64-setup.exe"
-          EXPECTED_SHA256="7533c93adc1c43d7facef34bd3d19cb8808f3ab9a2201e04ccaff2470df55a094"
-          mkdir -p build/wine-bundle/portable build/inspect
-          curl -fL --retry 3 --retry-delay 2 -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36" "$URL" -o build/FileZilla-setup.exe
-          ACTUAL_SHA256="$(sha256sum build/FileZilla-setup.exe | awk '{print $1}')"
+          EXPECTED_SHA256="7533c93adc1c43d7facef34bd3d19cb8808f3ab9a2201e04caff2470df55a094"
+          mkdir -p build/wine-bundle/portable build/inspect build/chocolatey
+          curl -fL --retry 3 --retry-delay 2 "https://community.chocolatey.org/api/v2/package/filezilla/${VERSION}" -o build/filezilla.nupkg
+          unzip -q build/filezilla.nupkg -d build/chocolatey
+          INSTALLER="$(find build/chocolatey -type f -iname "FileZilla_${VERSION}_win64-setup.exe" -print -quit)"
+          test -n "$INSTALLER" || { echo "Installer was not present in the package mirror" >&2; exit 1; }
+          ACTUAL_SHA256="$(sha256sum "$INSTALLER" | awk '{print $1}')"
           test "$ACTUAL_SHA256" = "$EXPECTED_SHA256" || { echo "FileZilla installer SHA-256 mismatch" >&2; exit 1; }
           sudo apt-get update
           sudo apt-get install -y p7zip-full zip
-          7z x -y "build/FileZilla-setup.exe" "-obuild/inspect" >/dev/null
+          7z x -y "$INSTALLER" "-obuild/inspect" >/dev/null
           EXE="$(find build/inspect -type f -iname filezilla.exe -print -quit)"
           test -n "$EXE"
           python3 - "$EXE" <<'PY'
@@ -42,7 +44,7 @@ jobs:
           if data[:2] != b"MZ":
               raise SystemExit("filezilla.exe is not a PE executable")
           pe = struct.unpack_from("<I", data, 0x3c)[0]
-          if data[pe:pe+4] != b"PE\0\0":
+          if data[pe:pe+4] != b"PE\\0\\0":
               raise SystemExit("invalid PE signature")
           machine = struct.unpack_from("<H", data, pe+4)[0]
           magic = struct.unpack_from("<H", data, pe+24)[0]
@@ -67,7 +69,7 @@ jobs:
           cat > build/wine-bundle/BUILD-INFO.txt <<EOF
           FileZilla Client version: ${FILEZILLA_VERSION}
           Source: https://filezilla-project.org/
-          Installer: https://download.filezilla-project.org/client/FileZilla_${FILEZILLA_VERSION}_win64-setup.exe
+          Installer: FileZilla Windows x64 setup executable (SHA-256 verified)\n          Mirror: Chocolatey community package archive
           Runtime: separately installed Orbis-Win / OrbisDesk
           Bundle type: application + profile + prefix preparation helper; not a standalone PS4 PKG
           EOF
