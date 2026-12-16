@@ -9,7 +9,6 @@ fi
 BUNDLE_ZIP="$(realpath "$1")"
 WINE_BIN="$(realpath "$2")"
 PREFIX="$(mkdir -p "$3" && cd "$3" && pwd)"
-ROOT="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
