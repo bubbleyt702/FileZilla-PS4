@@ -23,7 +23,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="3.72.0"
+          VERSION="3.72.1"
           URL="https://download.filezilla-project.org/client/FileZilla_${VERSION}_win64-setup.exe"
           EXPECTED_SHA256="7533c93adc1c43d7facef34bd3d19cb8808f3ab9a2201e04ccaff2470df55a094"
           mkdir -p build/wine-bundle/portable build/inspect
