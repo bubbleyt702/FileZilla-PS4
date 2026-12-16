@@ -19,7 +19,7 @@ The main target is the real FileZilla desktop application, not a reimplementatio
 3. Download the `FileZilla-Wine-Setup` artifact.
 4. Follow [wine-orbis/README.md](wine-orbis/README.md).
 
-The bundle contains the official FileZilla portable ZIP, the Orbis-Win profile, the controller preset and a prefix preparation helper.
+The bundle contains the official FileZilla Windows x64 installer, extracted into a portable application folder, the Orbis-Win profile, the controller preset and a prefix preparation helper.
 
 **Important:** this is a Wine setup bundle, not a standalone PS4 PKG. Orbis-Win / OrbisDesk is the PS4 app that provides Wine. The profile and a complete matching Wine prefix are installed into its data directory.
 
