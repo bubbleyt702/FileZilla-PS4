@@ -68,10 +68,10 @@ jobs:
           FileZilla Client version: ${FILEZILLA_VERSION}
           Source: https://filezilla-project.org/
           Installer: https://download.filezilla-project.org/client/FileZilla_${FILEZILLA_VERSION}_win64-setup.exe
-SHA-256: 7533c93adc1c43d7facef34bd3d19cb8808f3ab9a2201e04ccaff2470df55a094
           Runtime: separately installed Orbis-Win / OrbisDesk
           Bundle type: application + profile + prefix preparation helper; not a standalone PS4 PKG
           EOF
+          echo "SHA-256: 7533c93adc1c43d7facef34bd3d19cb8808f3ab9a2201e04caff2470df55a094" >> build/wine-bundle/BUILD-INFO.txt
           cd build/wine-bundle
           zip -qr ../FileZilla-Wine-Setup.zip .
 
