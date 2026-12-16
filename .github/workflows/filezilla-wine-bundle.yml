@@ -1,0 +1,77 @@
+name: FileZilla Orbis-Wine bundle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "wine-orbis/**"
+      - ".github/workflows/filezilla-wine-bundle.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    name: Download and package official FileZilla portable client
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download official FileZilla portable ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="3.72.1"
+          URL="https://download.filezilla-project.org/client/FileZilla_${VERSION}_win64.zip"
+          mkdir -p build/wine-bundle/portable
+          curl -fL --retry 3 --retry-delay 2 "$URL" -o build/wine-bundle/portable/FileZilla-portable.zip
+          unzip -t build/wine-bundle/portable/FileZilla-portable.zip
+          mkdir -p build/inspect
+          unzip -q build/wine-bundle/portable/FileZilla-portable.zip -d build/inspect
+          EXE="$(find build/inspect -type f -iname filezilla.exe -print -quit)"
+          test -n "$EXE"
+          python3 - "$EXE" <<'PY'
+          import pathlib, struct, sys
+          p = pathlib.Path(sys.argv[1])
+          data = p.read_bytes()
+          if data[:2] != b"MZ":
+              raise SystemExit("filezilla.exe is not a PE executable")
+          pe = struct.unpack_from("<I", data, 0x3c)[0]
+          if data[pe:pe+4] != b"PE\0\0":
+              raise SystemExit("invalid PE signature")
+          machine = struct.unpack_from("<H", data, pe+4)[0]
+          magic = struct.unpack_from("<H", data, pe+24)[0]
+          if machine != 0x8664 or magic != 0x20b:
+              raise SystemExit(f"expected x64 PE; machine={machine:#x}, optional-header={magic:#x}")
+          print(f"Verified 64-bit Windows PE: {p}")
+          PY
+          echo "FILEZILLA_VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Assemble setup bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/wine-bundle/profiles build/wine-bundle/input
+          cp wine-orbis/profiles/filezilla.profile build/wine-bundle/profiles/
+          cp wine-orbis/input/filezilla.input build/wine-bundle/input/
+          cp wine-orbis/prepare-prefix.sh build/wine-bundle/
+          cp wine-orbis/README.md build/wine-bundle/README.md
+          cat > build/wine-bundle/BUILD-INFO.txt <<EOF
+          FileZilla Client version: ${FILEZILLA_VERSION}
+          Source: https://filezilla-project.org/
+          Archive: https://download.filezilla-project.org/client/FileZilla_${FILEZILLA_VERSION}_win64.zip
+          Runtime: separately installed Orbis-Win / OrbisDesk
+          Bundle type: application + profile + prefix preparation helper; not a standalone PS4 PKG
+          EOF
+          cd build/wine-bundle
+          zip -qr ../FileZilla-Wine-Setup.zip .
+
+      - name: Upload setup bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileZilla-Wine-Setup
+          path: build/FileZilla-Wine-Setup.zip
+          if-no-files-found: error
+          retention-days: 30
