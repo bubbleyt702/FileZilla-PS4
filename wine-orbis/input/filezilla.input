@@ -1,0 +1,10 @@
+; FileZilla is a desktop GUI application.
+; Use the DualShock 4 touchpad as a mouse and Cross as Enter.
+[input]
+mode = keyboard
+mouse = touchpad
+mouse_speed = 400
+touchpad = mouse_left
+cross = enter
+circle = escape
+options = escape
