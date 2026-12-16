@@ -26,7 +26,12 @@ jobs:
           VERSION="3.72.1"
           URL="https://download.filezilla-project.org/client/FileZilla_${VERSION}_win64.zip"
           mkdir -p build/wine-bundle/portable
-          curl -fL --retry 3 --retry-delay 2 "$URL" -o build/wine-bundle/portable/FileZilla-portable.zip
+          curl -fL --retry 3 --retry-delay 2 -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36" "$URL" -o build/wine-bundle/portable/FileZilla-portable.zip
+          if ! file build/wine-bundle/portable/FileZilla-portable.zip | grep -qi "Zip archive"; then
+            echo "Official download endpoint did not return a ZIP archive:" >&2
+            head -c 500 build/wine-bundle/portable/FileZilla-portable.zip >&2 || true
+            exit 1
+          fi
           unzip -t build/wine-bundle/portable/FileZilla-portable.zip
           mkdir -p build/inspect
           unzip -q build/wine-bundle/portable/FileZilla-portable.zip -d build/inspect
