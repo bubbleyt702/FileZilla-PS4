@@ -23,7 +23,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="3.72.1"
+          VERSION="3.72.0"
           URL="https://download.filezilla-project.org/client/FileZilla_${VERSION}_win64.zip"
           mkdir -p build/wine-bundle/portable
           curl -fL --retry 3 --retry-delay 2 -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36" "$URL" -o build/wine-bundle/portable/FileZilla-portable.zip
