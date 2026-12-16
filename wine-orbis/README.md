@@ -5,7 +5,7 @@ This is the first FileZilla integration for the existing Orbis-Win / OrbisDesk W
 ## Architecture
 
 - Orbis-Win supplies Wine and the PS4 display, input, audio and networking integration.
-- `profiles/filezilla.profile` tells its launcher which executable to start.
+- `profiles/filezilla.profile` tells its launcher which executable to start. Its working directory is set to `Z:\\data`, so FileZilla should open its local pane at the PS4 `/data` directory (Wine's standard `Z:` mapping points to the host root).
 - `input/filezilla.input` maps the DualShock 4 touchpad to a mouse.
 - FileZilla's official Windows 64-bit portable ZIP supplies the original application and its bundled dependencies.
 - The prefix is a separate, complete Wine Windows environment named `filezilla`.
@@ -44,7 +44,7 @@ Copy:
 - `input/filezilla.input` to `/data/prospero-win/input/filezilla.input`
 - the completed prefix to `/data/prospero-win/prefixes/filezilla/`
 
-The profile is intentionally separate from the Wine runtime package. Start Orbis-Win and select **FileZilla** in its launcher.
+The profile is intentionally separate from the Wine runtime package. Start Orbis-Win and select **FileZilla** in its launcher. The profile now starts the process in `Z:\\data` instead of the app's installation folder. If FileZilla has already saved a previous local-directory preference, that saved preference may take priority; navigate to `Z:\\data` once and let FileZilla save it.
 
 ## First test sequence
 
