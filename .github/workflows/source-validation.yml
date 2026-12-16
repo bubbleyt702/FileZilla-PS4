@@ -25,9 +25,14 @@ jobs:
           test -s README.md
           test -s docs/PORTING_PLAN.md
           test -s .gitignore
-          grep -q "wxWidgets" README.md
           grep -q "Gate 1" docs/PORTING_PLAN.md
-          echo "Repository structure and porting documentation are present."
+          test -s wine-orbis/profiles/filezilla.profile
+          test -s wine-orbis/input/filezilla.input
+          test -s wine-orbis/prepare-prefix.sh
+          grep -q "architecture = pe64" wine-orbis/profiles/filezilla.profile
+          grep -q "preset = filezilla" wine-orbis/profiles/filezilla.profile
+          bash -n wine-orbis/prepare-prefix.sh
+          echo "Repository structure, Orbis-Wine profile and helper syntax checks passed."
 
       - name: Compile and test platform-neutral input bridge
         shell: bash
@@ -48,6 +53,5 @@ jobs:
 
       - name: Report validation scope
         run: |
-          echo "This workflow validates repository scaffolding and the platform-neutral input bridge."
-          echo "The separate Native VideoOut smoke build workflow handles the Orbis executable build."
-          echo "Neither workflow builds wxWidgets or FileZilla yet."
+          echo "The Orbis-Wine workflow packages the official Windows portable client and its runtime profile."
+          echo "It does not build a standalone PS4 PKG or validate execution on PS4 hardware."
