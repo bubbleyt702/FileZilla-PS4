@@ -4,8 +4,8 @@
 [application]
 id = filezilla
 name = FileZilla
-executable = C:\\Apps\\FileZilla\\filezilla.exe
-working_directory = C:\\Apps\\FileZilla
+executable = C:\Apps\FileZilla\filezilla.exe
+working_directory = C:\Apps\FileZilla
 prefix = filezilla
 runtime = wine-wow64
 architecture = pe64
