@@ -107,3 +107,18 @@ The first implementation slice is now committed:
 ## Status and hardware test record
 
 No wxWidgets PS4 sample, FileZilla executable, or PKG is currently verified. Record each future test with commit SHA, workflow run, artifact, console firmware, result, and logs.
+
+
+## Direction change: Orbis-Wine application integration
+
+The primary delivery route is now the original Windows FileZilla Client running through the separately installed Orbis-Win / OrbisDesk runtime. The native SDL2 local file manager remains a fallback prototype; it is not FileZilla.
+
+The repository now contains:
+- `wine-orbis/profiles/filezilla.profile`: Orbis-Win application profile for the x64 FileZilla executable.
+- `wine-orbis/input/filezilla.input`: DualShock 4 touchpad-as-mouse preset.
+- `wine-orbis/prepare-prefix.sh`: creates a Wine prefix and installs the official portable FileZilla files into it, when supplied with the matching host Wine binary.
+- `.github/workflows/filezilla-wine-bundle.yml`: downloads the official portable client and publishes a setup ZIP artifact.
+
+The Orbis-Win runtime is not duplicated or rebranded as a FileZilla PKG. The Wine profile and a complete prefix are data for the installed runtime. Orbis-Win's documented prefix process requires the host Wine build matching the console runtime and its `pw_prefix.py push` utility; generic FTP upload of a Wine prefix is not supported.
+
+The first milestone is a bundle that can be prepared reproducibly. The next milestone is creating a complete prefix for the exact runtime version installed on the user's PS4, then hardware-testing FileZilla startup, pointer input, and network protocols. FTP, FTPS and SFTP are separate compatibility checks. None is marked working until tested on the console.
